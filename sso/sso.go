@@ -1,5 +1,5 @@
-// Package sso is the shared protocol for single sign-on between igo apps and one
-// login center (in our setup: hop at http://home.com).
+// Package sso is the shared protocol for single sign-on between a group of apps
+// and one login center that signs users in for all of them.
 //
 // Both sides import this package: apps use Client to send the user to the login
 // center and to trade the one-time code for an Identity; the login center uses
@@ -17,8 +17,6 @@
 //  4. logging out anywhere ends the session: the login center POSTs a signed
 //     LogoutNotice to each app's back-channel URL, and the app revokes every
 //     token it issued under that Sid
-//
-// See doc/统一登录.md in mk_igo for how generated apps wire this in.
 package sso
 
 import (

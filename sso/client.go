@@ -16,7 +16,7 @@ import (
 
 // Config is an app's registration at the login center.
 type Config struct {
-	Server       string // login center base URL, e.g. http://home.com
+	Server       string // login center base URL, e.g. https://login.example.com
 	ClientID     string // this app's id at the login center
 	ClientSecret string // shared secret; keep it out of config files (IGO_SSO_CLIENT_SECRET)
 	RedirectURI  string // this app's callback, registered at the login center

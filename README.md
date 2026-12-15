@@ -235,8 +235,8 @@ resp, err = httpclient.Get(ctx, url)
 一组自建服务共用一个登录中心时用。应用端:
 
 ```golang
-c, err := sso.NewClient(sso.Config{Server: "http://home.com", ClientID: "app", ClientSecret: secret,
-	RedirectURI: "http://app.home.com/v1/auth/sso/callback"})
+c, err := sso.NewClient(sso.Config{Server: "https://login.example.com", ClientID: "app", ClientSecret: secret,
+	RedirectURI: "https://app.example.com/sso/callback"})
 state, nonce := sso.NewState(secret, "/settings", time.Now()) //nonce 放 cookie,回调时比对
 redirect(c.AuthorizeURL(state))
 // 回调:
@@ -246,7 +246,7 @@ id, err := c.Exchange(ctx, q.Get("code")) //Identity{Sub, Username, DisplayName,
 n, err := c.VerifyLogout(r.Header, body, time.Now()) //撤销 n.Sid 下的登录
 ```
 
-登录中心端用 `sso.NotifyLogout` 发签名退出通知。协议细节见包注释;mk_igo 生成的项目已接好(`[sso]` 配置段)。
+登录中心端用 `sso.NotifyLogout` 发签名退出通知。协议细节见包注释。
 
 ### 环境变量覆盖配置
 
