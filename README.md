@@ -14,6 +14,7 @@ golang web项目脚手架,对常用组件进行封装,通过配置文件初始�
 - `res` 统一 JSON 响应格式
 - `util` 常用函数(类型转换、分页等,零第三方依赖)
 - `httpclient` 轻量 HTTP 客户端(ctx-first、JSON 便捷方法、重试、traceId 自动透传)
+- `sso` 统一登录协议(OAuth2 授权码精简版):应用端 `Client`(跳转、换身份、验退出通知),登录中心端 `Sign`/`NotifyLogout`
 - 内置 `/health` 健康检查(可选开启)、CORS 中间件、优雅关闭
 
 ## 如何初始化
@@ -229,6 +230,24 @@ proxyClient := httpclient.New(
 resp, err = httpclient.Get(ctx, url)
 ```
 
+### sso(统一登录)
+
+一组自建服务共用一个登录中心时用。应用端:
+
+```golang
+c, err := sso.NewClient(sso.Config{Server: "https://login.example.com", ClientID: "app", ClientSecret: secret,
+	RedirectURI: "https://app.example.com/sso/callback"})
+state, nonce := sso.NewState(secret, "/settings", time.Now()) //nonce 放 cookie,回调时比对
+redirect(c.AuthorizeURL(state))
+// 回调:
+nonce2, returnTo, err := sso.ParseState(secret, q.Get("state"), time.Now())
+id, err := c.Exchange(ctx, q.Get("code")) //Identity{Sub, Username, DisplayName, Role, Sid}
+// 登录中心的退出通知:
+n, err := c.VerifyLogout(r.Header, body, time.Now()) //撤销 n.Sid 下的登录
+```
+
+登录中心端用 `sso.NotifyLogout` 发签名退出通知。协议细节见包注释。
+
 ### 环境变量覆盖配置
 
 `IGO_` 前缀 + 配置路径点号换下划线,优先级高于配置文件,适合 Docker/K8s 部署:
@@ -277,6 +296,10 @@ app.GetShutdownContext()                   //应用关闭时被 cancel,用于停
 ```
 
 ## 从旧版本升级(迁移说明)
+
+### v0.4.5 → v0.4.6(新增 sso 包)
+
+无需改代码。只新增 `sso` 包,不影响已有功能。
 
 ### v0.4.4 → v0.4.5(SQLite 默认参数)
 
